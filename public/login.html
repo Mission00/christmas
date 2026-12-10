@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="__BASE_PATH__/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111814">
+  <meta name="robots" content="noindex, nofollow">
+  <title>登录工作室 · 冬日来信</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body class="studio-login">
+  <main class="login-dialog settings" aria-labelledby="login-heading">
+    <h1 id="login-heading">登录工作室</h1>
+    <form id="login-form" data-studio-entry method="post" action="api/studio/session">
+      <label class="field-label" for="studio-password">管理口令</label>
+      <input type="password" id="studio-password" autocomplete="current-password" maxlength="160" required autofocus>
+      <p id="login-status" role="alert"></p>
+      <button class="button publish-button" type="submit" id="login-button">登录</button>
+    </form>
+  </main>
+</body>
+</html>

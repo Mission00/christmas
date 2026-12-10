@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="__BASE_PATH__/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111814">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="上传照片和音乐，制作一份可以扫码分享的专属 3D 动画。">
+  <title>__PAGE_TITLE__</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="__PAGE_CLASS__">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="冬日来信首页">
+        <span class="brand-mark" data-icon="sparkles"></span><span>冬日来信</span>
+      </a>
+      <div class="header-tools" id="header-tools">
+        <button class="button button-small" id="new-work" type="button"><span data-icon="plus"></span>新建作品</button>
+        <button class="button button-small" id="open-history" type="button"><span data-icon="history"></span>作品记录</button>
+        <button class="button button-small" id="preview-button" type="button"><span data-icon="eye"></span>预览成品</button>
+      </div>
+      <button class="button button-small" id="back-to-edit" type="button" hidden><span data-icon="edit"></span>返回编辑</button>
+    </div>
+  </header>
+
+  <main class="page" id="page">
+    <div class="intro" id="intro">
+      <h1>制作你的专属动画</h1>
+      <p>把照片、音乐和一句祝福，装进一份可以扫码打开的礼物。</p>
+    </div>
+
+    <div class="layout">
+      <section class="stage-card" aria-label="动画预览">
+        <div class="stage-header" id="stage-header">
+          <strong><span data-icon="monitor"></span> 动画预览</strong>
+          <span class="live"><i></i> 实时预览</span>
+        </div>
+        <div class="stage" id="stage">
+          <div class="scene" id="scene" aria-hidden="true"></div>
+          <div class="ornaments" id="ornaments"></div>
+          <div class="camera-panel" id="camera-panel" hidden>
+            <video id="camera-video" autoplay muted playsinline></video>
+            <span id="camera-status" role="status">正在开启摄像头…</span>
+          </div>
+          <div class="stage-meta" id="stage-meta"><span data-icon="tree"></span><span id="stage-template-name"></span></div>
+          <div class="stage-message">
+            <div class="greeting" id="greeting-title"></div>
+            <p id="greeting-message" hidden></p>
+          </div>
+        </div>
+        <div class="stage-footer" id="stage-footer">
+          <span class="stage-hint" id="stage-hint">拖动旋转 · 点击照片查看</span>
+          <div class="scene-controls" aria-label="动画控制">
+            <button class="icon-button" type="button" id="scatter" title="散开粒子" aria-label="散开粒子" aria-pressed="false"><span data-icon="sparkles"></span></button>
+            <button class="icon-button" type="button" id="gesture" title="开启手势" aria-label="开启手势" aria-pressed="false"><span data-icon="hand"></span></button>
+            <button class="icon-button sound" type="button" id="sound" title="播放音乐" aria-label="播放音乐" aria-pressed="false"><span data-icon="volume-off"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="settings" id="settings" aria-labelledby="settings-title">
+        <div class="settings-heading">
+          <h2 id="settings-title">个性化设置</h2>
+        </div>
+
+        <form id="editor-form">
+          <fieldset class="setting-block template-block">
+            <legend class="field-label">动画类型</legend>
+            <div class="template-options" id="template-options"></div>
+          </fieldset>
+          <div class="setting-block">
+            <label class="field-label" for="title"><span data-icon="edit"></span> 祝福文字</label>
+            <input id="title" name="title" type="text" maxlength="40" placeholder="Merry Christmas" value="Merry Christmas" aria-label="祝福标题">
+            <textarea id="message" name="message" maxlength="120" rows="2" placeholder="写一句想对 TA 说的话（选填）" aria-label="祝福寄语"></textarea>
+            <div class="greeting-size-heading">
+              <label for="greeting-size">祝福字号</label>
+              <output id="greeting-size-value" for="greeting-size" aria-hidden="true">100%</output>
+            </div>
+            <input id="greeting-size" class="greeting-size" name="greetingSize" type="range" value="100" aria-valuetext="100%">
+            <label class="recipient-label" for="recipient">收件人备注</label>
+            <input id="recipient" name="recipient" maxlength="40" placeholder="例如 小林（仅在作品记录中显示）">
+          </div>
+
+          <div class="setting-block">
+            <div class="field-heading"><div class="field-label" id="background-label"><span data-icon="images"></span> 场景背景</div><span class="count" id="background-count">0 / 4</span></div>
+            <div class="background-devices" role="group" aria-label="背景设备预览">
+              <button class="button" type="button" id="background-desktop" aria-pressed="true">电脑端</button>
+              <button class="button" type="button" id="background-mobile" aria-pressed="false">移动端</button>
+            </div>
+            <input id="background-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+            <div class="background-list" id="background-list" aria-labelledby="background-label"></div>
+            <button class="button background-upload" id="background-upload" type="button"><span data-icon="upload"></span>上传背景图</button>
+          </div>
+
+          <div class="setting-block">
+            <div class="field-heading"><label class="field-label" for="photos"><span data-icon="images"></span> 回忆照片</label><span class="count" id="photo-count">0 / 8</span></div>
+            <input id="photos" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+            <div class="photo-list" id="photo-list" hidden></div>
+            <button class="dropzone" id="photo-drop" type="button">
+              <span class="upload-mark" data-icon="upload"></span>
+              <span><strong>点击或拖拽上传照片</strong><small>JPG、PNG、WebP · 每张不超过 5 MB</small></span>
+            </button>
+          </div>
+
+          <div class="setting-block music-block">
+            <label class="field-label" for="music-mode"><span data-icon="music"></span> 背景音乐</label>
+            <div class="music-row">
+              <div class="select-wrap">
+                <select id="music-mode" aria-label="背景音乐模式">
+                  <option value="default">冬夜铃声 · 内置音乐</option>
+                  <option value="upload">自定义音乐</option>
+                  <option value="none">无背景音乐</option>
+                </select>
+                <span data-icon="chevron-down"></span>
+              </div>
+              <button class="icon-button music-preview" id="music-preview" type="button" title="试听音乐" aria-label="试听音乐" aria-pressed="false"><span data-icon="play"></span></button>
+            </div>
+            <input id="music-file" type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg" hidden>
+            <button class="button music-upload" id="music-upload" type="button" hidden><span data-icon="upload"></span><span id="music-filename">上传音乐</span></button>
+            <small class="music-help" id="music-help" hidden>MP3、M4A、WAV、OGG · 不超过 15 MB</small>
+          </div>
+
+          <div class="publish-block">
+            <button class="button publish-button" id="publish" type="submit"><span data-icon="qr"></span><span id="publish-label">生成分享二维码</span></button>
+            <p class="publish-hint">持有二维码或链接的人可以观看这份作品。</p>
+          </div>
+        </form>
+      </aside>
+    </div>
+    <section class="error-page" id="error-page" hidden>
+      <span class="brand-mark" data-icon="sparkles"></span>
+      <h1 id="error-title">这份冬日来信没有找到</h1>
+      <a class="button" href="./">制作一份新作品</a>
+    </section>
+  </main>
+
+  <dialog id="history-dialog" class="dialog history-dialog" aria-labelledby="history-heading">
+    <button class="icon-button dialog-close" data-close="history-dialog" type="button" aria-label="关闭作品记录"><span data-icon="x"></span></button>
+    <h2 id="history-heading">作品记录</h2>
+    <p id="history-status" role="status"></p>
+    <ul class="history-list" id="history-list"></ul>
+    <div class="history-footer"><button id="history-new" class="button publish-button" type="button"><span data-icon="plus"></span>新建作品</button><button id="studio-logout" class="button" type="button" hidden>退出管理</button></div>
+  </dialog>
+
+  <dialog id="login-dialog" class="dialog login-dialog" aria-labelledby="login-heading">
+    <button class="icon-button dialog-close" data-close="login-dialog" type="button" aria-label="关闭登录"><span data-icon="x"></span></button>
+    <h2 id="login-heading">登录工作室</h2>
+    <form id="login-form">
+      <label class="field-label" for="studio-password">管理口令</label>
+      <input type="password" id="studio-password" autocomplete="current-password" maxlength="160" required>
+      <p id="login-status" role="alert"></p>
+      <button class="button publish-button" type="submit" id="login-button">登录</button>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog" class="dialog share-dialog" aria-labelledby="share-heading">
+    <button class="icon-button dialog-close" data-close="share-dialog" type="button" aria-label="关闭"><span data-icon="x"></span></button>
+    <span class="dialog-symbol" data-icon="qr"></span>
+    <h2 id="share-heading">作品已准备好</h2>
+    <p id="share-hint">用手机扫码打开这份专属动画。</p>
+    <img id="qr-image" width="218" height="218" alt="动画分享二维码">
+    <div class="share-link">
+      <input id="share-url" aria-label="作品分享链接" readonly>
+      <button class="icon-button" id="copy-link" type="button" title="复制链接" aria-label="复制链接"><span data-icon="copy"></span></button>
+    </div>
+    <div class="share-actions">
+      <a class="button" id="open-link" target="_blank" rel="noopener noreferrer">打开作品</a>
+      <a class="button publish-button" id="download-qr" download="冬日来信-二维码.png"><span data-icon="download"></span>保存二维码</a>
+    </div>
+  </dialog>
+
+  <dialog id="photo-dialog" class="dialog photo-dialog" aria-label="回忆照片">
+    <figure class="photo-paper" id="photo-paper">
+      <img id="photo-large" alt="">
+      <figcaption class="photo-caption" id="photo-caption" hidden></figcaption>
+    </figure>
+    <button class="icon-button dialog-close" data-close="photo-dialog" type="button" aria-label="关闭照片"><span data-icon="x"></span></button>
+  </dialog>
+  <output id="toast" class="toast" role="status" hidden></output>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "winter-postcard-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.21",
+    "qrcode": "1.5.4",
+    "three": "0.180.0"
+  }
+}
